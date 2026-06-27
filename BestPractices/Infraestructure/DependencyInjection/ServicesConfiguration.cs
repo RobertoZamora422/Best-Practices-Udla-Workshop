@@ -12,7 +12,17 @@ namespace Best_Practices.Infraestructure.DependencyInjection
     {
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddTransient<IVehicleRepository, MyVehiclesRepository>();
+            // Dependency Inversion Principle:
+            // El controlador dependerá de la abstracción IVehicleRepository,
+            // no de una implementación concreta.
+            //
+            // Repository Pattern:
+            // Se registra MyVehiclesRepository como repositorio en memoria,
+            // útil mientras la base de datos todavía no está lista.
+            //
+            // Se usa Singleton para mantener los vehículos agregados
+            // durante la ejecución de la aplicación.
+            services.AddSingleton<IVehicleRepository, MyVehiclesRepository>();
         }
     }
 }

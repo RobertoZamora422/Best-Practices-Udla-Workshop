@@ -20,6 +20,14 @@ namespace Best_Practices.Models
         public double Gas { get; set; }
         public double FuelLimit { get; set; }
 
+        // Propiedad solicitada por negocio:
+        // todos los vehículos deben tener el año actual por defecto.
+        public int Year { get; set; }
+
+        // Diccionario flexible para almacenar propiedades por defecto.
+        // Esto permite agregar las 20 propiedades futuras sin modificar muchas clases.
+        public IDictionary<string, string> DefaultProperties { get; set; }
+
         #endregion
 
         #region Constructors
@@ -31,32 +39,43 @@ namespace Best_Practices.Models
             Brand = brand;
             Model = model;
             FuelLimit = fuelLimit;
+
+            // Se asigna automáticamente el año actual.
+            Year = DateTime.Now.Year;
+
+            // Se inicializa la colección de propiedades por defecto.
+            DefaultProperties = new Dictionary<string, string>();
         }
 
         #endregion
 
         #region Methods
+
         public void AddGas()
         {
-            if(Gas <= FuelLimit)
+            // Se valida antes de sumar para no superar el límite del tanque.
+            if (Gas + 0.1 <= FuelLimit)
             {
-                Gas += 0.1;
+                Gas = Math.Round(Gas + 0.1, 1);
             }
             else
             {
                 throw new Exception("Gas Full");
             }
         }
+
         public void StartEngine()
         {
             if (_isEngineOn)
             {
                 throw new Exception("Engine is already on");
             }
+
             if (NeedsGas())
             {
-                throw new Exception("No enoguht gas. You need to go to Gas Station");
+                throw new Exception("No enough gas. You need to go to Gas Station");
             }
+
             _isEngineOn = true;
         }
 
@@ -74,13 +93,12 @@ namespace Best_Practices.Models
         {
             if (!_isEngineOn)
             {
-                throw new Exception("Enigne already stopped");
+                throw new Exception("Engine already stopped");
             }
 
             _isEngineOn = false;
         }
 
         #endregion
-
     }
 }

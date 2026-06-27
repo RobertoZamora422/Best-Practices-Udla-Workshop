@@ -16,6 +16,9 @@ namespace Best_Practices.Controllers
     {
         private readonly ILogger<HomeController> _logger;
 
+        // Dependency Inversion Principle:
+        // El controlador depende de la abstracción IVehicleRepository,
+        // no de una implementación concreta ni de una base de datos.
         private readonly IVehicleRepository _vehicleRepository;
 
         public HomeController(IVehicleRepository vehicleRepository, ILogger<HomeController> logger)
@@ -27,7 +30,12 @@ namespace Best_Practices.Controllers
         public IActionResult Index()
         {
             var model = new HomeViewModel();
-            model.Vehicles = VehicleCollection.Instance.Vehicles;
+
+            // Repository Pattern:
+            // Se obtienen los vehículos desde el repositorio.
+            // Así el controlador no necesita saber si los datos vienen de memoria o de BD.
+            model.Vehicles = _vehicleRepository.GetVehicles();
+
             string error = Request.Query.ContainsKey("error") ? Request.Query["error"].ToString() : null;
             ViewBag.ErrorMessage = error;
 
@@ -37,18 +45,40 @@ namespace Best_Practices.Controllers
         [HttpGet]
         public IActionResult AddMustang()
         {
+            // Factory Method:
+            // Se delega la creación del Mustang a su factory correspondiente.
             var factory = new FordMustangCreator();
             var vehicle = factory.Create();
+
             _vehicleRepository.AddVehicle(vehicle);
+
             return Redirect("/");
         }
 
         [HttpGet]
         public IActionResult AddExplorer()
         {
+            // Factory Method:
+            // Se delega la creación del Explorer a su factory correspondiente.
             var factory = new FordExplorerCreator();
             var vehicle = factory.Create();
+
             _vehicleRepository.AddVehicle(vehicle);
+
+            return Redirect("/");
+        }
+
+        [HttpGet]
+        public IActionResult AddEscape()
+        {
+            // Factory Method:
+            // Nuevo modelo solicitado por negocio: Ford Escape.
+            // Si se agregan más modelos en el futuro, se crea un nuevo Creator.
+            var factory = new FordEscapeCreator();
+            var vehicle = factory.Create();
+
+            _vehicleRepository.AddVehicle(vehicle);
+
             return Redirect("/");
         }
 
@@ -59,29 +89,27 @@ namespace Best_Practices.Controllers
             {
                 var vehicle = _vehicleRepository.Find(id);
                 vehicle.StartEngine();
+
                 return Redirect("/");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
                 return Redirect($"/?error={ex.Message}");
             }
-          
         }
 
         [HttpGet]
         public IActionResult AddGas(string id)
         {
-
             try
             {
                 var vehicle = _vehicleRepository.Find(id);
                 vehicle.AddGas();
+
                 return Redirect("/");
             }
             catch (Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
                 return Redirect($"/?error={ex.Message}");
             }
         }
@@ -93,17 +121,14 @@ namespace Best_Practices.Controllers
             {
                 var vehicle = _vehicleRepository.Find(id);
                 vehicle.StopEngine();
+
                 return Redirect("/");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
                 return Redirect($"/?error={ex.Message}");
             }
-           
-           
         }
-
 
         public IActionResult Privacy()
         {
